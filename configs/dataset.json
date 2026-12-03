@@ -1,0 +1,24 @@
+{
+    "schemaVersion": 1,
+    "supportedLocales": [
+        "es",
+        "en"
+    ],
+    "supportedIntents": [
+        "CREATE_EXPENSE",
+        "CREATE_INCOME",
+        "CREATE_TRANSFER",
+        "UNKNOWN"
+    ],
+    "supportedEntities": [
+        "amount",
+        "description",
+        "date",
+        "account",
+        "sourceAccount",
+        "destinationAccount",
+        "incomeGroup"
+    ],
+    "spanConvention": "character_offsets",
+    "offsetEnd": "exclusive"
+}
