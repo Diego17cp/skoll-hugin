@@ -7,9 +7,19 @@ from skoll_hugin.schemas.dataset import (
     DatasetRecord,
 )
 
+SHARED_ENTITY_TYPES = {
+    "date",
+    "account",
+    "sourceAccount",
+    "destinationAccount",
+    "incomeGroup",
+}
+
+
 
 def validate_record(record: DatasetRecord) -> list[str]:
     errors: list[str] = []
+    entity_usage: dict[str, int] = {}
 
     if not record.text.strip():
         errors.append("Text cannot be empty.")
@@ -105,6 +115,7 @@ def validate_record(record: DatasetRecord) -> list[str]:
 
             entity = entity_by_id[entity_id]
             referenced_entity_ids.add(entity_id)
+            entity_usage[entity_id] = entity_usage.get(entity_id, 0) + 1
 
             if entity.type not in allowed_types:
                 errors.append(
@@ -118,10 +129,19 @@ def validate_record(record: DatasetRecord) -> list[str]:
 
             seen_entity_types.add(entity.type)
 
+
     for entity in record.entities:
         if entity.id not in referenced_entity_ids:
             errors.append(
                 f"Entity {entity.id} is not associated with any operation."
             )
 
+    for entity_id, usage_count in entity_usage.items():
+        entity = entity_by_id[entity_id]
+
+        if usage_count > 1 and entity.type not in SHARED_ENTITY_TYPES:
+            errors.append(
+                f"Entity {entity_id} of type {entity.type} "
+                "cannot be shared across operations."
+            )
     return errors

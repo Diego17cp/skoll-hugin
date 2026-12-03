@@ -77,3 +77,90 @@ def test_entity_must_belong_to_an_operation():
         "not associated with any operation" in error
         for error in validate_record(record)
     )
+
+
+def test_amount_cannot_be_shared():
+    record = DatasetRecord(
+        text="Gasté 20 y 15 en café",
+        localeTag="es",
+        operations=(
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=0,
+                end=10,
+                entity_ids=("e1",),
+            ),
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=13,
+                end=21,
+                entity_ids=("e1",),
+            ),
+        ),
+        entities=(
+            EntitySpan("e1", "amount", "20", 6, 8),
+        ),
+    )
+
+    assert any(
+        "cannot be shared across operations" in error
+        for error in validate_record(record)
+    )
+
+
+def test_description_cannot_be_shared():
+    record = DatasetRecord(
+        text="Gasté en café y luego gasté otra vez",
+        localeTag="es",
+        operations=(
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=0,
+                end=13,
+                entity_ids=("e1",),
+            ),
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=18,
+                end=36,
+                entity_ids=("e1",),
+            ),
+        ),
+        entities=(
+            EntitySpan("e1", "description", "café", 9, 13),
+        ),
+    )
+
+    assert any(
+        "cannot be shared across operations" in error
+        for error in validate_record(record)
+    )
+
+
+def test_date_can_be_shared():
+    record = DatasetRecord(
+        text="Ayer gasté 20 en café y 15 en pan",
+        localeTag="es",
+        operations=(
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=5,
+                end=21,
+                entity_ids=("e1", "e2", "e4"),
+            ),
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=24,
+                end=33,
+                entity_ids=("e3", "e4"),
+            ),
+        ),
+        entities=(
+            EntitySpan("e1", "amount", "20", 11, 13),
+            EntitySpan("e2", "description", "café", 17, 21),
+            EntitySpan("e3", "amount", "15", 24, 26),
+            EntitySpan("e4", "date", "Ayer", 0, 4),
+        ),
+    )
+
+    assert validate_record(record) == []
