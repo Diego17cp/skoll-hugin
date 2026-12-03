@@ -13,15 +13,16 @@ DATASET_PATH = ROOT / "data" / "raw" / "dataset.jsonl"
 
 
 def parse_record(payload: dict) -> DatasetRecord:
+    entities = tuple(
+        EntitySpan(**entity)
+        for entity in payload["entities"]
+    )
     operations = tuple(
         OperationAnnotation(
             intent=operation["intent"],
             start=operation["start"],
             end=operation["end"],
-            entities=tuple(
-                EntitySpan(**entity)
-                for entity in operation["entities"]
-            ),
+            entity_ids=tuple(operation["entity_ids"]),
         )
         for operation in payload["operations"]
     )
@@ -29,6 +30,7 @@ def parse_record(payload: dict) -> DatasetRecord:
         text=payload["text"],
         localeTag=payload["localeTag"],
         operations=operations,
+        entities=entities,
     )
 
 

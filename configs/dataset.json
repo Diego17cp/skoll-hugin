@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 2,
+    "schemaVersion": 3,
     "supportedLocales": [
         "es",
         "en"
@@ -23,15 +23,17 @@
         "record": [
             "text",
             "localeTag",
-            "operations"
+            "operations",
+            "entities"
         ],
         "operation": [
             "intent",
             "start",
             "end",
-            "entities"
+            "entity_ids"
         ],
         "entity": [
+            "id",
             "type",
             "value",
             "start",
@@ -42,9 +44,11 @@
     "offsetEnd": "exclusive",
     "operationSpans": "relative_to_full_text",
     "entitySpans": "relative_to_full_text",
+    "entityRelations": "many_to_many",
     "allowMultipleOperations": true,
     "allowUnknownEntities": true,
     "allowEmptyOperations": true,
     "allowIncompleteOperations": true,
+    "allowSharedEntities": true,
     "descriptionPolicy": "full_description_without_amount_account_or_date"
 }
