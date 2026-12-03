@@ -25,6 +25,27 @@ dist/
 .coverage
 htmlcov/
 
+# --- Notebooks (Jupyter) ---
+.ipynb_checkpoints/
+
+# --- Training artifacts ---
+checkpoints/
+runs/
+outputs/
+
+# --- Generated datasets ---
+data/processed/*
+!data/processed/.gitkeep
+data/splits/*
+!data/splits/.gitkeep
+
+# --- Model artifacts ---
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.bin
+models/*.safetensors
+
 # --- Variables de entorno y secretos ---
 .env
 .env.*
