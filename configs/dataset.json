@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "supportedLocales": [
         "es",
         "en"
@@ -19,6 +19,32 @@
         "destinationAccount",
         "incomeGroup"
     ],
-    "spanConvention": "character_offsets",
-    "offsetEnd": "exclusive"
+    "structure": {
+        "record": [
+            "text",
+            "localeTag",
+            "operations"
+        ],
+        "operation": [
+            "intent",
+            "start",
+            "end",
+            "entities"
+        ],
+        "entity": [
+            "type",
+            "value",
+            "start",
+            "end"
+        ]
+    },
+    "spanConvention": "unicode_code_points",
+    "offsetEnd": "exclusive",
+    "operationSpans": "relative_to_full_text",
+    "entitySpans": "relative_to_full_text",
+    "allowMultipleOperations": true,
+    "allowUnknownEntities": true,
+    "allowEmptyOperations": true,
+    "allowIncompleteOperations": true,
+    "descriptionPolicy": "full_description_without_amount_account_or_date"
 }

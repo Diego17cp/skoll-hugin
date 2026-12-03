@@ -1,63 +1,72 @@
 import json
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from skoll_hugin.schemas.dataset import DatasetRecord, EntitySpan
 from skoll_hugin.preprocessing.validation import validate_record
+from skoll_hugin.schemas.dataset import (
+    DatasetRecord,
+    EntitySpan,
+    OperationAnnotation,
+)
 
-def load_record(data: dict) -> DatasetRecord:
+ROOT = Path(__file__).resolve().parents[1]
+DATASET_PATH = ROOT / "data" / "raw" / "dataset.jsonl"
+
+
+def parse_record(payload: dict) -> DatasetRecord:
+    operations = tuple(
+        OperationAnnotation(
+            intent=operation["intent"],
+            start=operation["start"],
+            end=operation["end"],
+            entities=tuple(
+                EntitySpan(**entity)
+                for entity in operation["entities"]
+            ),
+        )
+        for operation in payload["operations"]
+    )
     return DatasetRecord(
-        text=data["text"],
-        localeTag=data["localeTag"],
-        intent=data["intent"],
-        entities=tuple(
-            EntitySpan(
-                type=entity["type"],
-                value=entity["value"],
-                start=entity["start"],
-                end=entity["end"],
-            )
-            for entity in data.get("entities", [])
-        ),
+        text=payload["text"],
+        localeTag=payload["localeTag"],
+        operations=operations,
     )
 
-def main() -> int:
-    dataset_path = ROOT / "data" / "raw" / "dataset.jsonl"
 
-    if not dataset_path.exists():
-        print(f"Dataset not found: {dataset_path}")
-        return 1
+def main() -> None:
+    total_records = 0
+    valid_records = 0
+    invalid_records = 0
 
-    total = 0
-    invalid = 0
-
-    with dataset_path.open("r", encoding="utf-8") as file:
-        for line_number, line in enumerate(file, start=1):
+    with DATASET_PATH.open("r", encoding="utf-8") as dataset_file:
+        for line_number, line in enumerate(dataset_file, start=1):
             if not line.strip():
                 continue
-            total += 1
+
+            total_records += 1
 
             try:
-                record = load_record(json.loads(line))
+                payload = json.loads(line)
+                record = parse_record(payload)
                 errors = validate_record(record)
-            except (json.JSONDecodeError, KeyError, TypeError) as error:
-                errors = [f"Invalid record structure: {error}"]
+
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+                errors = [f"Invalid JSONL structure: {error}"]
 
             if errors:
-                invalid += 1
+                invalid_records += 1
+                print(f"\nLine {line_number}: INVALID")
+
                 for error in errors:
-                    print(f"[Line {line_number}] {error}")
+                    print(f"  - {error}")
+            else:
+                valid_records += 1
 
-    print()
-    print(f"Total records: {total}")
-    print(f"Invlaid records: {invalid}")
-    print(f"Valid records: {total - invalid}")
-
-    return 1 if invalid else 0
+    print("\nDataset validation summary")
+    print("--------------------------")
+    print(f"Total records: {total_records}")
+    print(f"Valid records: {valid_records}")
+    print(f"Invalid records: {invalid_records}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

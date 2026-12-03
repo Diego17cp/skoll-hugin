@@ -45,8 +45,14 @@ class EntitySpan:
     end: int
 
 @dataclass(frozen=True)
+class OperationAnnotation:
+    intent: Intent
+    start: int
+    end: int
+    entities: tuple[EntitySpan, ...]
+
+@dataclass(frozen=True)
 class DatasetRecord:
     text: str
     localeTag: str
-    intent: Intent
-    entities: tuple[EntitySpan, ...]
+    operations: tuple[OperationAnnotation, ...]
