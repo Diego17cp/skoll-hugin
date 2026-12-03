@@ -86,3 +86,23 @@ def test_unknown_cannot_have_entities():
     errors = validate_record(record)
 
     assert any("UNKNOWN" in error for error in errors)
+
+
+def test_unknown_intent_can_contain_entities():
+    text = "Gasté 25 soles"
+
+    record = DatasetRecord(
+        text=text,
+        localeTag="es",
+        intent="UNKNOWN",
+        entities=(
+            EntitySpan(
+                type="amount",
+                value="25",
+                start=6,
+                end=8,
+            ),
+        ),
+    )
+
+    assert validate_record(record) == []
