@@ -81,24 +81,26 @@ def test_entity_must_belong_to_an_operation():
 
 def test_amount_cannot_be_shared():
     record = DatasetRecord(
-        text="Gasté 20 y 15 en café",
+        text="Gasté 20 en café y 15 en pan",
         localeTag="es",
         operations=(
             OperationAnnotation(
                 intent="CREATE_EXPENSE",
                 start=0,
-                end=10,
-                entity_ids=("e1",),
+                end=16,
+                entity_ids=("e1", "e2"),
             ),
             OperationAnnotation(
                 intent="CREATE_EXPENSE",
-                start=13,
-                end=21,
-                entity_ids=("e1",),
+                start=19,
+                end=28,
+                entity_ids=("e1", "e3"),
             ),
         ),
         entities=(
             EntitySpan("e1", "amount", "20", 6, 8),
+            EntitySpan("e2", "description", "café", 12, 16),
+            EntitySpan("e3", "description", "pan", 25, 28),
         ),
     )
 
@@ -110,24 +112,26 @@ def test_amount_cannot_be_shared():
 
 def test_description_cannot_be_shared():
     record = DatasetRecord(
-        text="Gasté en café y luego gasté otra vez",
+        text="Gasté 20 en café y 15 en pan",
         localeTag="es",
         operations=(
             OperationAnnotation(
                 intent="CREATE_EXPENSE",
                 start=0,
-                end=13,
-                entity_ids=("e1",),
+                end=16,
+                entity_ids=("e1", "e2"),
             ),
             OperationAnnotation(
                 intent="CREATE_EXPENSE",
-                start=18,
-                end=36,
-                entity_ids=("e1",),
+                start=19,
+                end=28,
+                entity_ids=("e3", "e2"),
             ),
         ),
         entities=(
-            EntitySpan("e1", "description", "café", 9, 13),
+            EntitySpan("e1", "amount", "20", 6, 8),
+            EntitySpan("e2", "description", "café", 12, 16),
+            EntitySpan("e3", "amount", "15", 19, 21),
         ),
     )
 
@@ -146,21 +150,45 @@ def test_date_can_be_shared():
                 intent="CREATE_EXPENSE",
                 start=5,
                 end=21,
-                entity_ids=("e1", "e2", "e4"),
+                entity_ids=("e1", "e2", "e3"),
             ),
             OperationAnnotation(
                 intent="CREATE_EXPENSE",
                 start=24,
                 end=33,
-                entity_ids=("e3", "e4"),
+                entity_ids=("e4", "e5", "e3"),
             ),
         ),
         entities=(
             EntitySpan("e1", "amount", "20", 11, 13),
             EntitySpan("e2", "description", "café", 17, 21),
-            EntitySpan("e3", "amount", "15", 24, 26),
-            EntitySpan("e4", "date", "Ayer", 0, 4),
+            EntitySpan("e3", "date", "Ayer", 0, 4),
+            EntitySpan("e4", "amount", "15", 24, 26),
+            EntitySpan("e5", "description", "pan", 30, 33),
         ),
     )
 
     assert validate_record(record) == []
+
+
+def test_operation_cannot_reference_same_entity_twice():
+    record = DatasetRecord(
+        text="Gasté 20 soles",
+        localeTag="es",
+        operations=(
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=0,
+                end=14,
+                entity_ids=("e1", "e1"),
+            ),
+        ),
+        entities=(
+            EntitySpan("e1", "amount", "20", 6, 8),
+        ),
+    )
+
+    assert any(
+        "references the same entity more than once" in error
+        for error in validate_record(record)
+    )

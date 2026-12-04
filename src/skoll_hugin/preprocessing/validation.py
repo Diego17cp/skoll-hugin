@@ -105,8 +105,17 @@ def validate_record(record: DatasetRecord) -> list[str]:
 
         seen_entity_types: set[str] = set()
         allowed_types = ALLOWED_ENTITIES_BY_INTENT[operation.intent]
+        seen_entity_ids = set()
 
         for entity_id in operation.entity_ids:
+            if entity_id in seen_entity_ids:
+                errors.append(
+                    f"Operation {operation_index} references the same "
+                    f"entity more than once: {entity_id}."
+                )
+                continue
+            seen_entity_ids.add(entity_id)
+            
             if entity_id not in entity_by_id:
                 errors.append(
                     f"{prefix} references unknown entity: {entity_id}"
