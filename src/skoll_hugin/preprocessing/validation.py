@@ -115,7 +115,7 @@ def validate_record(record: DatasetRecord) -> list[str]:
                 )
                 continue
             seen_entity_ids.add(entity_id)
-            
+
             if entity_id not in entity_by_id:
                 errors.append(
                     f"{prefix} references unknown entity: {entity_id}"
@@ -125,6 +125,12 @@ def validate_record(record: DatasetRecord) -> list[str]:
             entity = entity_by_id[entity_id]
             referenced_entity_ids.add(entity_id)
             entity_usage[entity_id] = entity_usage.get(entity_id, 0) + 1
+
+            if entity.type not in SHARED_ENTITY_TYPES and (entity.start < operation.start or entity.end > operation.end):
+                errors.append(
+                    f"{prefix} references entity {entity_id} "
+                    "outside its operation span."
+                )
 
             if entity.type not in allowed_types:
                 errors.append(

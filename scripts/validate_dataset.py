@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 from skoll_hugin.preprocessing.validation import validate_record
@@ -9,7 +10,7 @@ from skoll_hugin.schemas.dataset import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET_PATH = ROOT / "data" / "raw" / "dataset.jsonl"
+DATASET_PATH = ROOT / "data" / "raw" / "es" / "expenses.jsonl"
 
 
 def parse_record(payload: dict) -> DatasetRecord:
@@ -17,6 +18,7 @@ def parse_record(payload: dict) -> DatasetRecord:
         EntitySpan(**entity)
         for entity in payload["entities"]
     )
+
     operations = tuple(
         OperationAnnotation(
             intent=operation["intent"],
@@ -26,6 +28,7 @@ def parse_record(payload: dict) -> DatasetRecord:
         )
         for operation in payload["operations"]
     )
+
     return DatasetRecord(
         text=payload["text"],
         localeTag=payload["localeTag"],
@@ -35,6 +38,10 @@ def parse_record(payload: dict) -> DatasetRecord:
 
 
 def main() -> None:
+    if not DATASET_PATH.is_file():
+        print(f"Dataset file not found: {DATASET_PATH}")
+        sys.exit(1)
+
     total_records = 0
     valid_records = 0
     invalid_records = 0
@@ -65,10 +72,15 @@ def main() -> None:
 
     print("\nDataset validation summary")
     print("--------------------------")
+    print(f"File: {DATASET_PATH.relative_to(ROOT)}")
     print(f"Total records: {total_records}")
     print(f"Valid records: {valid_records}")
     print(f"Invalid records: {invalid_records}")
 
+    if invalid_records:
+        sys.exit(1)
+
+    print("\nAll records are valid.")
 
 if __name__ == "__main__":
     main()

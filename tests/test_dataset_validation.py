@@ -192,3 +192,25 @@ def test_operation_cannot_reference_same_entity_twice():
         "references the same entity more than once" in error
         for error in validate_record(record)
     )
+
+def test_non_shared_entity_must_be_inside_operation_span():
+    record = DatasetRecord(
+        text="Gasté 20 en café",
+        localeTag="es",
+        operations=(
+            OperationAnnotation(
+                intent="CREATE_EXPENSE",
+                start=0,
+                end=5,
+                entity_ids=("e1",),
+            ),
+        ),
+        entities=(
+            EntitySpan("e1", "amount", "20", 6, 8),
+        ),
+    )
+
+    assert any(
+        "outside its operation span" in error
+        for error in validate_record(record)
+    )
